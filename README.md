@@ -27,7 +27,7 @@ Kit mínimo de 3 archivos para convertir una TV Box **HiSilicon Hi3798MV310** en
 Al arrancar Debian 9 por primera vez el Wi-Fi aún no estará activo. Elige cómo cargar `setup.sh` en este primer arranque:
 
 ### Opción A — Con cable Ethernet (recomendado)
-1. Conecta la TV Box a tu router por cable de red y entra por SSH como `root` (ver sección **Cómo usar SSH** más abajo).
+1. Conecta la TV Box a tu router por cable de red y entra por SSH como `root` (ver **Paso 4: Cómo usar SSH** más abajo).
 2. Descarga este repositorio y ejecuta el instalador:
    ```bash
    git clone [https://github.com/Eduus123/hi3798mv310-klipper-host.git](https://github.com/Eduus123/hi3798mv310-klipper-host.git)
@@ -37,8 +37,16 @@ Al arrancar Debian 9 por primera vez el Wi-Fi aún no estará activo. Elige cóm
    ```
 
 ### Opción B — Sin Ethernet (por puerto serial UART + pendrive USB)
+Si prefieres acceder por el puerto serial interno de la placa de la TV Box, puedes usar cualquiera de estos módulos conectados al USB de tu PC:
+
+* **Adaptadores USB-TTL dedicados (recomendado, configurados a `3.3V`):** `CP2102`, `CH340G`, `FT232RL` o `PL2303`. Conecta `TX` del módulo a `RX` de la placa, `RX` a `TX` y `GND` a `GND`.
+* **Arduino Uno (en modo puente USB-Serial — probado):** si no tienes un adaptador USB-TTL a mano, puedes usar un Arduino Uno colocando un **cable puente entre los pines `RESET` y `GND`** del Arduino (esto desactiva su microcontrolador para usar solo su conversor serial). Luego conecta `GND` con `GND`, `TX` con `TX` y `RX` con `RX` de la TV Box *(si no aparece texto en pantalla, invierte `TX` y `RX`)*.
+
+> **Advertencia de voltaje:** Conecta **únicamente `TX`, `RX` y `GND`**. **Nunca conectes el pin `5V`, `3.3V` o `VCC`** del módulo o del Arduino a la TV Box; la TV Box debe encenderse con su propia fuente de poder. Ten en cuenta también que el Arduino Uno trabaja con lógica de 5V (mientras que la TV Box usa 3.3V): sirve como alternativa práctica si ya lo tienes, pero para uso prolongado se recomienda un adaptador USB-TTL de 3.3V.
+
+**Pasos con puerto serial:**
 1. En tu PC, descarga este repositorio desde el botón verde **Code -> Download ZIP**, descomprímelo y copia la carpeta `hi3798mv310-klipper-host` a un pendrive en **FAT32**.
-2. Conecta tu adaptador USB-TTL al puerto serial (UART) de la placa y abre la consola con **[PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html)** en modo **Serial** (tu puerto **COM**, velocidad **`115200`**).
+2. Conecta tu módulo serial (o Arduino Uno) a la TV Box, abre **[PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html)** en modo **Serial** (tu puerto **COM**, velocidad **`115200`**) y enciende la TV Box.
 3. Enchufa el pendrive en la TV Box, móntalo y ejecuta el instalador:
    ```bash
    lsblk
@@ -78,7 +86,7 @@ Para entrar a la consola de la TV Box desde Windows (por Ethernet o ya conectada
 
 ### Con PowerShell o CMD (ya vienen en Windows, sin instalar nada)
 1. Presiona la tecla **Windows**, escribe `PowerShell` o `CMD` (*Símbolo del sistema*) y ábrelo.
-2. Escribe el siguiente comando cambiando `IP_DE_LA_TVBOX` por la IP real de tu caja (usa `root` antes de crear el usuario `klipper`, y `klipper` después):
+2. Escribe el siguiente comando cambiando `192.168.1.50` por la IP real de tu caja (usa `root` antes de crear el usuario `klipper`, y `klipper` después):
    ```powershell
    ssh klipper@192.168.1.50
    ```
