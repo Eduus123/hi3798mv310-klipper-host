@@ -8,65 +8,38 @@ Kit mínimo de 3 archivos para convertir una TV Box **HiSilicon Hi3798MV310** en
 
 > **Alcance:** Este repositorio prepara únicamente el sistema base de la TV Box y KIAUH. La compilación del firmware y el archivo `printer.cfg` dependen de cada impresora.
 
-## Hardware probado y herramientas
+## Hardware probado
 * **SoC:** HiSilicon Hi3798MV310 (ARMv7) — Kernel `4.4.176 SMP mod_unload ARMv7 p2v8`
 * **Wi-Fi integrado:** Realtek RTL8822CS (SDIO `024C:C822` / `024C:D821`)
 * **Imagen base de Linux:** `创维E900V21E_hi3798mv310_debian9`
-* **Cliente SSH / Serial recomendado (Windows):** descarga PuTTY únicamente desde su **[página oficial de Simon Tatham](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html)** (o su dominio oficial [putty.software](https://putty.software/)) para evitar instaladores modificados de terceros.
 
-## 1. Descargar e instalar la imagen base de Linux
-Descarga la imagen `创维E900V21E_hi3798mv310_debian9.zip` desde la sección de **[Releases](https://github.com/Eduus123/hi3798mv310-klipper-host/releases)** de este repositorio y flashea la TV Box.
+---
 
-## 2. Cómo conectarse a la TV Box desde tu PC
-Para controlar la TV Box y ejecutar el instalador no necesitas conectarle pantalla ni teclado; todo se hace desde tu PC:
+## Paso 1: Instalar la imagen base de Linux
+1. Descarga `创维E900V21E_hi3798mv310_debian9.zip` desde la sección de **[Releases](https://github.com/Eduus123/hi3798mv310-klipper-host/releases)** de este repositorio.
+2. Flashea la imagen en la TV Box.
 
-### A. Conexión por red (SSH) — Recomendado
-1. **Encuentra la IP de la TV Box:** entra a la página de configuración de tu router (o usa una app de escaneo de red local como *Fing* o *Advanced IP Scanner*) y busca la IP asignada a la TV Box (por ejemplo, `192.168.1.50`).
-2. **Conéctate usando [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html):**
-   * En **Host Name (or IP address)** escribe la IP de la TV Box.
-   * Verifica que **Port** esté en `22` y **Connection type** en **SSH**.
-   * Haz clic en **Open**. La primera vez aparecerá un aviso de seguridad (*PuTTY Security Alert*); haz clic en **Accept**.
-   * En la pantalla negra (`login as:`) escribe el usuario (`root` la primera vez, o `klipper` cuando ya lo hayas creado) y presiona Enter, luego escribe la contraseña y presiona Enter.
-   * *(Alternativa sin instalar nada en Windows 10/11: abre **PowerShell** y escribe `ssh root@192.168.1.50` cambiando por tu IP).*
+> **Usuario inicial de fábrica:** La imagen arranca con el usuario `root` (la contraseña de fábrica suele ser `ecoo1234`, `1234` o `root`). Si quieres cambiarla en cualquier momento, escribe `passwd` en la consola.
 
-### B. Conexión por cable serial (UART) — Si no usas cable Ethernet
-1. Conecta un adaptador **USB-TTL** al puerto serial interno de la placa de la TV Box (`TX`, `RX` y `GND`).
-2. Abre el **Administrador de dispositivos** de Windows -> **Puertos (COM y LPT)** y anota el número de puerto (ejemplo: `COM3`).
-3. Abre **[PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html)**, selecciona **Connection type: Serial**, escribe tu puerto en **Serial line** (`COM3`), pon **Speed** en **`115200`** y haz clic en **Open** antes de encender la TV Box.
+---
 
-### C. Acceso a la impresora (Mainsail / Fluidd) al terminar todo
-Una vez instalado Klipper y Mainsail (o Fluidd) en el Paso 4, solo abre el navegador web de tu PC o celular y escribe directamente la IP de la TV Box en la barra de direcciones (por ejemplo, `http://192.168.1.50`).
+## Paso 2: Ejecutar el instalador (`setup.sh`)
+Al arrancar Debian 9 por primera vez el Wi-Fi aún no estará activo. Elige cómo cargar `setup.sh` en este primer arranque:
 
-## 3. Usuarios y contraseñas (qué te pedirá el instalador)
-> **Nota importante sobre Linux:** Cuando escribas cualquier contraseña en la consola (PuTTY o PowerShell), **no aparecerán letras ni asteriscos (`*`) en pantalla**. No es un error del teclado: escribe tu contraseña con normalidad y presiona Enter.
-
-1. **Primer inicio de sesión (`root`):** La imagen base viene con el usuario administrador `root` y contraseña de fábrica (habitualmente `ecoo1234`, `1234` o `root`). Si deseas cambiarla por seguridad en cualquier momento, ejecuta `passwd` y escribe tu nueva clave dos veces.
-2. **Contraseña de tu Wi-Fi (Paso 1 de `setup.sh`):** El instalador te la pedirá de forma interactiva y la dejará guardada para todos los reinicios futuros.
-3. **Contraseña del usuario `klipper` (Paso 4 de `setup.sh`):** Klipper y KIAUH no deben instalarse como `root`. Al elegir el Paso 4 siendo `root`, el script te preguntará si deseas crear el usuario `klipper`:
-   * Responde `s` y el sistema te pedirá **escribir y confirmar la contraseña que tú elijas** para `klipper`.
-   * Luego pedirá datos opcionales (*Full Name*, *Room Number*, etc.): simplemente presiona **Enter** en cada uno y confirma con `Y`.
-   * A partir de ese momento, inicia sesión por SSH como **`klipper`** usando esa contraseña (la misma que te pedirá cuando el script use `sudo`).
-
-## 4. Primer acceso y configuración del Wi-Fi
-> **Importante:** Al arrancar Debian 9 por primera vez, el chip Wi-Fi **no funcionará** hasta que `setup.sh` instale el driver `88x2cs.ko`. Una vez cargado, el mismo script escaneará tus redes, te pedirá el nombre (SSID) y contraseña de tu Wi-Fi y dejará la conexión guardada automáticamente.
-
-### Opción A — Cable Ethernet + SSH (más fácil)
-1. Conecta la TV Box a tu router por cable Ethernet y entra por SSH desde tu PC (Sección 2A).
-2. Descarga este repositorio y abre el instalador:
+### Opción A — Con cable Ethernet (recomendado)
+1. Conecta la TV Box a tu router por cable de red y entra por SSH como `root` (ver sección **Cómo usar SSH** más abajo).
+2. Descarga este repositorio y ejecuta el instalador:
    ```bash
    git clone [https://github.com/Eduus123/hi3798mv310-klipper-host.git](https://github.com/Eduus123/hi3798mv310-klipper-host.git)
    cd hi3798mv310-klipper-host
    chmod +x setup.sh
    ./setup.sh
    ```
-3. En el menú, selecciona **Paso 1: Instalar driver Wi-Fi (RTL8822CS) y conectar** (o la opción **1** de flujo completo).
-4. Responde `s` cuando pregunte si deseas conectar a una red ahora: aparecerá la lista de redes detectadas, escribe el **nombre de tu red (SSID)** y tu **contraseña**.
-5. Al terminar verás la nueva IP inalámbrica asignada a `wlan0`. Ya puedes desconectar el cable Ethernet y conectarte por SSH usando esa nueva IP.
 
-### Opción B — Puerto serial UART + Pendrive USB (sin cable Ethernet)
-1. En tu PC, descarga este repositorio desde el botón verde **Code -> Download ZIP**, descomprímelo y copia la carpeta `hi3798mv310-klipper-host` a un pendrive formateado en **FAT32**.
-2. Conéctate por puerto serial desde PuTTY (Sección 2B).
-3. Enchufa el pendrive en la TV Box, móntalo desde la consola y ejecuta el instalador:
+### Opción B — Sin Ethernet (por puerto serial UART + pendrive USB)
+1. En tu PC, descarga este repositorio desde el botón verde **Code -> Download ZIP**, descomprímelo y copia la carpeta `hi3798mv310-klipper-host` a un pendrive en **FAT32**.
+2. Conecta tu adaptador USB-TTL al puerto serial (UART) de la placa y abre la consola con **[PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html)** en modo **Serial** (tu puerto **COM**, velocidad **`115200`**).
+3. Enchufa el pendrive en la TV Box, móntalo y ejecuta el instalador:
    ```bash
    lsblk
    mkdir -p /mnt/usb
@@ -74,12 +47,59 @@ Una vez instalado Klipper y Mainsail (o Fluidd) en el Paso 4, solo abre el naveg
    cd /mnt/usb/hi3798mv310-klipper-host
    bash setup.sh
    ```
-   *(Si `lsblk` muestra tu pendrive con otro nombre, reemplaza `sda1` por el que corresponda).*
-4. En el menú, elige **Paso 1: Instalar driver Wi-Fi (RTL8822CS) y conectar**. El script instalará `88x2cs.ko` directamente desde el pendrive (sin necesidad de internet).
-5. Responde `s` cuando pregunte si quieres conectarte ahora, elige tu red de la lista e ingresa el **SSID** y la **contraseña**.
-6. Anota la dirección IP que aparecerá en `wlan0`: con el Wi-Fi ya activo e internet funcionando, puedes continuar con el **Paso 2 (Debian 9 -> 11)** o desconectar el cable serial y seguir por SSH desde PuTTY.
+   *(Si `lsblk` muestra tu pendrive con otro nombre, cambia `sda1` por el que corresponda).*
 
-## 5. Continuar con la instalación y notas importantes
-* **No actualices a Debian 12:** el kernel `4.4.176` funciona de forma estable hasta Debian 11 (Bullseye).
-* **Reinicia después de migrar a Debian 11:** al terminar el **Paso 2** del menú, ejecuta `sudo reboot` y luego corre el **Paso 4 (KIAUH)** para crear el usuario `klipper` (si aún estás en `root`) e instalar Klipper, Moonraker y Mainsail/Fluidd.
-* **Conectar tu impresora:** al finalizar, enchufa la impresora por USB y obtén la ruta de tu placa con `ls /dev/serial/by-id/` para agregarla en la sección `[mcu]` de tu `printer.cfg`.
+### Orden dentro del menú de `setup.sh`
+1. **Paso 1 (Wi-Fi):** Instala `88x2cs.ko` sin necesidad de compilar y te pregunta tu red Wi-Fi.
+2. **Paso 2 (Debian 9 -> 10 -> 11):** Actualiza el sistema a Debian 11 manteniendo el kernel `4.4.176`. **No desconectes la TV Box** (tarda 15–30 min) y **no actualices a Debian 12**.
+3. **Paso 3 (USB-Serial):** Habilita los drivers para placas de impresoras 3D.
+4. **Reinicia la TV Box** con `sudo reboot` (o `reboot` si estás como `root`).
+5. **Paso 4 (KIAUH):** Vuelve a ejecutar `./setup.sh` y elige el Paso 4.
+   * Si aún estás como `root`, el script te preguntará si deseas crear el usuario **`klipper`**. Responde `s` y **elige la contraseña que quieras usar** (te la pedirá dos veces; en los campos opcionales de nombre/teléfono solo presiona Enter y confirma con `Y`).
+   * Luego inicia sesión como **`klipper`** con la contraseña que acabas de crear, ejecuta `./setup.sh` -> **Paso 4** e instala **Klipper, Moonraker y Mainsail (o Fluidd)**.
+
+> **Nota sobre contraseñas en Linux:** Al escribir cualquier contraseña en la consola **no verás letras ni asteriscos (`*`)**. Escríbela normalmente y presiona Enter.
+
+---
+
+## Paso 3: Conectar por Wi-Fi a la TV Box
+1. Al ejecutar el **Paso 1** de `setup.sh`, el script cargará el driver `88x2cs.ko` y te preguntará si quieres conectarte a tu red Wi-Fi (`s/N`).
+2. Responde `s`: aparecerá la lista de redes cercanas.
+3. Escribe el **nombre exacto de tu red (SSID)** y luego tu **contraseña de Wi-Fi**.
+4. La conexión quedará guardada automáticamente para todos los reinicios futuros y en pantalla verás la **dirección IP inalámbrica** asignada a `wlan0` (por ejemplo, `192.168.1.50`).
+5. Ya puedes desconectar el cable Ethernet o el cable serial y manejar la TV Box completamente por Wi-Fi.
+
+*(Si luego olvidas la IP de la TV Box, puedes verla en la lista de dispositivos conectados de tu router).*
+
+---
+
+## Paso 4: Cómo usar SSH desde tu PC
+Para entrar a la consola de la TV Box desde Windows (por Ethernet o ya conectada por Wi-Fi), puedes usar **PowerShell**, **CMD** o **PuTTY**:
+
+### Con PowerShell o CMD (ya vienen en Windows, sin instalar nada)
+1. Presiona la tecla **Windows**, escribe `PowerShell` o `CMD` (*Símbolo del sistema*) y ábrelo.
+2. Escribe el siguiente comando cambiando `IP_DE_LA_TVBOX` por la IP real de tu caja (usa `root` antes de crear el usuario `klipper`, y `klipper` después):
+   ```powershell
+   ssh klipper@192.168.1.50
+   ```
+3. La primera vez te preguntará si confías en el equipo (`Are you sure you want to continue connecting?`); escribe `yes` y presiona Enter.
+4. Escribe tu contraseña (no se verán caracteres) y presiona Enter.
+
+### Con PuTTY
+1. Descarga PuTTY únicamente desde la **[página oficial de Simon Tatham](https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html)** (o su dominio oficial [putty.software](https://putty.software/)) para evitar instaladores modificados de terceros.
+2. Abre PuTTY y completa:
+   * **Host Name (or IP address):** la IP de tu TV Box (ejemplo: `192.168.1.50`).
+   * **Port:** `22`
+   * **Connection type:** `SSH`
+3. Haz clic en **Open** (la primera vez aparecerá un aviso de seguridad; pulsa **Accept**).
+4. En `login as:` escribe tu usuario (`root` o `klipper`), presiona Enter, escribe tu contraseña y presiona Enter.
+
+---
+
+## Paso 5: Abrir Mainsail / Fluidd y conectar tu impresora
+* **Interfaz web:** Una vez instalado Klipper y Mainsail (o Fluidd) desde KIAUH, abre el navegador de tu PC o celular y entra directamente a la IP de la TV Box (por ejemplo, `http://192.168.1.50`).
+* **Identificar tu impresora:** Conéctala por USB a la TV Box, entra por SSH y ejecuta:
+  ```bash
+  ls /dev/serial/by-id/
+  ```
+  Copia esa ruta en la sección `[mcu]` de tu propio `printer.cfg`.
