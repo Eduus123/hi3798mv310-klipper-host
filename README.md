@@ -84,7 +84,7 @@ Si prefieres acceder por el puerto serial interno de la placa de la TV Box, pued
 ## Paso 4: Cómo usar SSH desde tu PC
 Para entrar a la consola de la TV Box desde Windows (por Ethernet o ya conectada por Wi-Fi), puedes usar **PowerShell**, **CMD** o **PuTTY**:
 
-### Con PowerShell o CMD (ya vienen en Windows, sin instalar nada)
+### Con PowerShell o CMD
 1. Presiona la tecla **Windows**, escribe `PowerShell` o `CMD` (*Símbolo del sistema*) y ábrelo.
 2. Escribe el siguiente comando cambiando `192.168.1.50` por la IP real de tu caja (usa `root` antes de crear el usuario `klipper`, y `klipper` después):
    ```powershell
