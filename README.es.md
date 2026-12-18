@@ -1,3 +1,5 @@
+**Idioma / Language:** [English](README.md) | **Español**
+
 # Klipper Host en TV Box HiSilicon Hi3798MV310
 
 Kit mínimo de 3 archivos para convertir una TV Box **HiSilicon Hi3798MV310** en un host de **Klipper**, automatizando:
